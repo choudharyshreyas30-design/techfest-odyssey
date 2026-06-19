@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHFEST ODYSSEY — Journey Through the Cosmos</title>
+  <meta name="description" content="An immersive 3D space journey through the domains of Techfest. Explore AI, Robotics, Aerospace, and Cybersecurity planets." />
+
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Fonts: Orbitron (display) + Inter (body) + Share Tech Mono (HUD) -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Three.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       LOADING SCREEN
+  ═══════════════════════════════════════════════ -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-logo">TECHFEST<span>ODYSSEY</span></div>
+      <div class="loader-bar-wrap">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+      <div class="loader-status" id="loaderStatus">INITIALIZING SYSTEMS...</div>
+      <div class="loader-percent" id="loaderPercent">0%</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       HUD OVERLAY
+  ═══════════════════════════════════════════════ -->
+  <div id="hud">
+    <!-- Top bar -->
+    <div class="hud-top">
+      <div class="hud-logo">TF<span>ODYSSEY</span></div>
+      <div class="hud-mission">
+        <span class="hud-label">MISSION</span>
+        <span class="hud-value" id="hudMission">SPACE DOCK</span>
+      </div>
+      <div class="hud-coords">
+        <span class="hud-label">COORDINATES</span>
+        <span class="hud-value mono" id="hudCoords">X:0.000 Y:0.000</span>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="hud-progress-wrap">
+      <div class="hud-progress-bar" id="hudProgress"></div>
+    </div>
+
+    <!-- Planet nav dots -->
+    <nav class="hud-nav" id="hudNav">
+      <button class="hud-nav-dot active" data-section="0" title="Space Dock">
+        <span class="dot-ring"></span><span class="dot-label">DOCK</span>
+      </button>
+      <button class="hud-nav-dot" data-section="1" title="AI Planet">
+        <span class="dot-ring"></span><span class="dot-label">A.I.</span>
+      </button>
+      <button class="hud-nav-dot" data-section="2" title="Robotics Planet">
+        <span class="dot-ring"></span><span class="dot-label">BOT</span>
+      </button>
+      <button class="hud-nav-dot" data-section="3" title="Aerospace Planet">
+        <span class="dot-ring"></span><span class="dot-label">AERO</span>
+      </button>
+      <button class="hud-nav-dot" data-section="4" title="Cyber Planet">
+        <span class="dot-ring"></span><span class="dot-label">CYBER</span>
+      </button>
+      <button class="hud-nav-dot" data-section="5" title="Innovation Nexus">
+        <span class="dot-ring"></span><span class="dot-label">NEXUS</span>
+      </button>
+      <button class="hud-nav-dot" data-section="6" title="Final Destination">
+        <span class="dot-ring"></span><span class="dot-label">DEST</span>
+      </button>
+    </nav>
+
+    <!-- Speed indicator -->
+    <div class="hud-speed">
+      <span class="hud-label">VELOCITY</span>
+      <span class="hud-value mono" id="hudSpeed">0.0 <small>AU/s</small></span>
+    </div>
+
+    <!-- Scan lines overlay -->
+    <div class="scanlines"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       THREE.JS CANVAS
+  ═══════════════════════════════════════════════ -->
+  <canvas id="canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════════
+       SCROLL CONTAINER — drives camera movement
+  ═══════════════════════════════════════════════ -->
+  <div id="scrollContainer">
+
+    <!-- SECTION 0: SPACE DOCK -->
+    <section class="scene-section" id="sec-dock" data-index="0">
+      <div class="section-content center">
+        <div class="badge">MISSION BRIEFING</div>
+        <h1 class="hero-title">TECHFEST<br/><span>ODYSSEY</span></h1>
+        <p class="hero-sub">Prepare for launch into the future of innovation.<br/>Eight worlds. Infinite possibilities.</p>
+        <button class="cta-primary pulse" id="btnLaunch">
+          <span class="cta-icon">▶</span> Initiate Launch Sequence
+        </button>
+        <div class="hero-meta">
+          <span>IIT Techfest 2025</span>
+          <span class="sep">·</span>
+          <span>Mumbai, India</span>
+          <span class="sep">·</span>
+          <span>Asia's Largest Science & Technology Festival</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: AI PLANET -->
+    <section class="scene-section" id="sec-ai" data-index="1">
+      <div class="section-content left">
+        <div class="badge cyan">PLANET 01 — ARTIFICIAL INTELLIGENCE</div>
+        <h2 class="planet-title">NEURAL<br/><span>SPHERE</span></h2>
+        <p class="planet-desc">Where machines learn to think. Explore deep learning architectures, generative models, and the bleeding edge of AI research.</p>
+        <div class="event-grid">
+          <div class="event-card" data-hover="AI Workshops">
+            <div class="event-icon">🧠</div>
+            <div class="event-name">AI Workshops</div>
+            <div class="event-detail">Hands-on with PyTorch & TensorFlow</div>
+          </div>
+          <div class="event-card" data-hover="Machine Learning">
+            <div class="event-icon">📊</div>
+            <div class="event-name">ML Competitions</div>
+            <div class="event-detail">Kaggle-style prediction challenges</div>
+          </div>
+          <div class="event-card" data-hover="GenAI">
+            <div class="event-icon">✨</div>
+            <div class="event-name">Generative AI</div>
+            <div class="event-detail">Diffusion, LLMs, multimodal systems</div>
+          </div>
+          <div class="event-card" data-hover="Future Tech">
+            <div class="event-icon">🔮</div>
+            <div class="event-name">Future Tech</div>
+            <div class="event-detail">AGI, robotics, neuro-AI</div>
+          </div>
+        </div>
+        <button class="cta-secondary">Explore Events →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ROBOTICS PLANET -->
+    <section class="scene-section" id="sec-robotics" data-index="2">
+      <div class="section-content right">
+        <div class="badge orange">PLANET 02 — ROBOTICS</div>
+        <h2 class="planet-title">MECH<br/><span>FORGE</span></h2>
+        <p class="planet-desc">Steel, servos, and silicon. Build autonomous machines that perceive, decide, and act in the physical world.</p>
+        <div class="event-grid">
+          <div class="event-card">
+            <div class="event-icon">🤖</div>
+            <div class="event-name">Bot Wars</div>
+            <div class="event-detail">Combat robotics arena battles</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">⚙️</div>
+            <div class="event-name">Embedded Systems</div>
+            <div class="event-detail">Arduino, FPGA, microcontrollers</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">🦾</div>
+            <div class="event-name">Automation</div>
+            <div class="event-detail">Industrial process automation</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">🚁</div>
+            <div class="event-name">Drone Racing</div>
+            <div class="event-detail">FPV circuits and autonomous flight</div>
+          </div>
+        </div>
+        <button class="cta-secondary">Explore Events →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: AEROSPACE PLANET -->
+    <section class="scene-section" id="sec-aero" data-index="3">
+      <div class="section-content left">
+        <div class="badge purple">PLANET 03 — AEROSPACE</div>
+        <h2 class="planet-title">ORBITAL<br/><span>STATION</span></h2>
+        <p class="planet-desc">From atmosphere to deep space. Design rockets, simulate orbital mechanics, and push humanity's reach beyond Earth.</p>
+        <div class="event-grid">
+          <div class="event-card">
+            <div class="event-icon">🚀</div>
+            <div class="event-name">Rocket Design</div>
+            <div class="event-detail">Model rocketry & propulsion</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">🛰️</div>
+            <div class="event-name">Satellite Tech</div>
+            <div class="event-detail">CubeSat design & orbital mechanics</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">🌍</div>
+            <div class="event-name">Space Exploration</div>
+            <div class="event-detail">Mission planning & simulation</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">✈️</div>
+            <div class="event-name">Aero Challenges</div>
+            <div class="event-detail">UAV design & aerodynamics</div>
+          </div>
+        </div>
+        <button class="cta-secondary">Explore Events →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CYBER PLANET -->
+    <section class="scene-section" id="sec-cyber" data-index="4">
+      <div class="section-content right">
+        <div class="badge green">PLANET 04 — CYBERSECURITY</div>
+        <h2 class="planet-title">CIPHER<br/><span>GRID</span></h2>
+        <p class="planet-desc">In the digital frontier, code is both weapon and shield. Hack, defend, and innovate across the full spectrum of cybersecurity.</p>
+        <div class="event-grid">
+          <div class="event-card">
+            <div class="event-icon">🏴‍☠️</div>
+            <div class="event-name">CTF Hackathon</div>
+            <div class="event-detail">Capture-the-flag competitions</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">💻</div>
+            <div class="event-name">Coding Sprint</div>
+            <div class="event-detail">24hr competitive programming</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">🔐</div>
+            <div class="event-name">Crypto Puzzles</div>
+            <div class="event-detail">Cryptography & zero-knowledge proofs</div>
+          </div>
+          <div class="event-card">
+            <div class="event-icon">🌐</div>
+            <div class="event-name">Web Security</div>
+            <div class="event-detail">Penetration testing & bug bounty</div>
+          </div>
+        </div>
+        <button class="cta-secondary">Explore Events →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INNOVATION NEXUS -->
+    <section class="scene-section" id="sec-nexus" data-index="5">
+      <div class="section-content center">
+        <div class="badge">INNOVATION NEXUS</div>
+        <h2 class="planet-title">WHERE ALL<br/><span>WORLDS COLLIDE</span></h2>
+        <p class="planet-desc">The convergence point of every domain. One festival. Limitless impact.</p>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" data-target="150000">0</div>
+            <div class="stat-label">Participants</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-target="400">0</div>
+            <div class="stat-label">Events</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-target="75">0</div>
+            <div class="stat-label">Countries</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-target="120">0</div>
+            <div class="stat-label">Workshops</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: FINAL DESTINATION -->
+    <section class="scene-section" id="sec-final" data-index="6">
+      <div class="section-content center">
+        <div class="badge">FINAL DESTINATION</div>
+        <h2 class="planet-title">WELCOME TO<br/><span>TECHFEST</span></h2>
+        <p class="planet-desc">The journey ends here. The adventure begins now. Join Asia's largest science & technology festival and shape the future.</p>
+        <div class="cta-group">
+          <button class="cta-primary">🚀 Register Now</button>
+          <button class="cta-secondary">📡 Explore Events</button>
+          <button class="cta-ghost">📨 Contact Us</button>
+        </div>
+        <div class="final-meta">
+          <span>IIT Bombay</span>
+          <span class="sep">·</span>
+          <span>January 2025</span>
+          <span class="sep">·</span>
+          <span>techfest.org</span>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /scrollContainer -->
+
+  <!-- Scripts (module order matters) -->
+  <script src="js/scene.js"></script>
+  <script src="js/planets.js"></script>
+  <script src="js/spaceship.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
